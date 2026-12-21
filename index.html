@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kodex</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Website for Kodex, a software studio founded by Victor Sunday Umoh. Dark violet and cyan single page with a Netflix-style intro, a draggable 3D skills sphere, a showcase of apps and client work, and a contact form that opens WhatsApp.">
+<style>
+  :root {
+    --void: #0d0817;
+    --plum: #171026;
+    --plum-2: #1f1534;
+    --ice: #f3f0ff;
+    --mist: #b3a9cf;
+    --cyan: #5ee7ff;
+    --violet: #a284ff;
+    --champagne: #ecd29a;
+    --line: rgba(162, 132, 255, 0.2);
+    --grad: linear-gradient(120deg, var(--cyan), var(--violet) 55%, var(--champagne));
+    --serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --wa: #25d366;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--void);
+    color: var(--ice);
+    font: 16px/1.65 var(--sans);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    -webkit-font-smoothing: antialiased;
+  }
+  body.intro-on { overflow: hidden; }
+  a { color: var(--ice); }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.1; text-wrap: balance; margin: 0; color: var(--ice); }
+  h1 { font-size: clamp(2.8rem, 6.4vw, 5.6rem); letter-spacing: -0.01em; }
+  h2 { font-size: clamp(2.1rem, 4vw, 3.4rem); }
+  h3 { font-size: 1.55rem; }
+  p { margin: 0; max-width: 60ch; color: var(--mist); }
+  .grad-text {
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .eyebrow {
+    font-size: 0.76rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--cyan); font-weight: 600; margin-bottom: 16px;
+  }
+  .motto { font-family: var(--serif); font-style: italic; font-size: 1.35rem; letter-spacing: 0.02em; }
+  .motto .grad-text { font-style: italic; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 15px 26px;
+    background: var(--grad); color: var(--void); text-decoration: none; border: 0;
+    font: 700 0.98rem var(--sans); letter-spacing: 0.01em; cursor: pointer; border-radius: 999px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; color: var(--ice); border: 1px solid var(--line); }
+  .btn.ghost:hover { border-color: var(--cyan); }
+  .btn.wa { background: var(--wa); color: #05210e; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+  /* Netflix-style intro */
+  #intro {
+    position: fixed; inset: 0; z-index: 100; background: var(--void);
+    display: grid; place-items: center;
+    animation: introOut 0.7s ease 3.4s forwards;
+  }
+  #intro .lockup { text-align: center; }
+  #intro .bigK {
+    font-family: var(--serif); font-weight: 700; font-size: clamp(7rem, 22vw, 14rem); line-height: 1; display: block;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: kIn 0.9s cubic-bezier(.2,.7,.2,1) 0.2s both, kShrink 0.8s cubic-bezier(.6,0,.2,1) 1.6s forwards;
+  }
+  #intro .word {
+    display: flex; justify-content: center; margin-top: -0.6em;
+    font-family: var(--serif); font-weight: 600; letter-spacing: 0.32em;
+    font-size: clamp(1.4rem, 3.4vw, 2.2rem); color: var(--ice);
+  }
+  #intro .word span { opacity: 0; transform: translateY(10px); animation: letter 0.5s ease forwards; }
+  #intro .word span:nth-child(1) { animation-delay: 2.35s; }
+  #intro .word span:nth-child(2) { animation-delay: 2.42s; }
+  #intro .word span:nth-child(3) { animation-delay: 2.49s; }
+  #intro .word span:nth-child(4) { animation-delay: 2.56s; }
+  #intro .word span:nth-child(5) { animation-delay: 2.63s; }
+  #intro .motto-i {
+    margin-top: 22px; font-family: var(--serif); font-style: italic;
+    font-size: clamp(1.1rem, 2.4vw, 1.5rem); letter-spacing: 0.08em; color: var(--champagne);
+    opacity: 0; animation: fadeUp 0.6s ease 2.9s forwards;
+  }
+  #intro .skip { position: absolute; bottom: 28px; font-size: 0.78rem; color: var(--mist); letter-spacing: 0.14em; text-transform: uppercase; }
+  @keyframes kIn { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: scale(1); } }
+  @keyframes kShrink { to { transform: translateY(-0.2em) scale(0.42); } }
+  @keyframes letter { to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { to { opacity: 1; } }
+  @keyframes introOut { to { opacity: 0; visibility: hidden; } }
+
+  /* Top bar */
+  header.bar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: rgba(13, 8, 23, 0.86); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 30; background: var(--void);
+  }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 14px; gap: 16px; }
+  .brand { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; }
+  .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  nav.links { display: flex; gap: 24px; align-items: center; }
+  nav.links a { text-decoration: none; font-size: 0.92rem; color: var(--mist); }
+  nav.links a:hover { color: var(--ice); }
+  nav.links a.btn { padding: 11px 20px; font-size: 0.9rem; font-weight: 800; color: #0d0817; background: linear-gradient(120deg, #5ee7ff, #a284ff 55%, #ecd29a); text-shadow: none; white-space: nowrap; }
+  nav.links a.btn:hover { color: #0d0817; filter: brightness(1.1); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding-block: 56px 96px; }
+  .hero::before {
+    content: ""; position: absolute; width: 80vw; max-width: 900px; aspect-ratio: 1; right: -25vw; top: -20%;
+    background: radial-gradient(circle, rgba(162,132,255,0.22), transparent 62%); pointer-events: none;
+  }
+  .hero .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: center; min-height: 74vh; position: relative; }
+  .hero .copy { position: relative; z-index: 2; }
+  .hero .lede { font-size: 1.14rem; margin-top: 24px; max-width: 52ch; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 34px; }
+  .hero .motto { margin-top: 36px; }
+  .stage { position: relative; height: min(70vh, 600px); min-height: 400px; touch-action: none; cursor: grab; }
+  .stage:active { cursor: grabbing; }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hint-row {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mist); pointer-events: none;
+  }
+  .hint-row button { pointer-events: auto; font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 1px solid var(--line); color: var(--ice); padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .info {
+    position: absolute; right: 0; top: 0; width: min(260px, 70%); padding: 18px 20px; z-index: 3;
+    background: rgba(31, 21, 52, 0.86); border: 1px solid var(--line); backdrop-filter: blur(8px);
+    display: grid; gap: 8px; transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .info[hidden] { display: none; }
+  .info .tag { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+  .info h3 { font-size: 1.4rem; }
+  .info p { font-size: 0.9rem; }
+
+  section.block { padding-block: 104px; border-top: 1px solid var(--line); }
+  section.block.alt { background: var(--plum); }
+  .head { display: grid; gap: 16px; margin-bottom: 56px; max-width: 720px; }
+
+  /* Services */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 22px; }
+  .card {
+    background: linear-gradient(160deg, var(--plum-2), var(--plum)); border: 1px solid var(--line);
+    border-radius: 22px; padding: 34px 30px; display: grid; gap: 16px; align-content: start; min-width: 0;
+  }
+  .card .mark { font-size: 0.78rem; letter-spacing: 0.2em; font-weight: 700; }
+  .card ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; color: var(--mist); font-size: 0.95rem; }
+  .card li::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--grad); margin-right: 10px; vertical-align: middle;
+  }
+
+  /* Work showcase */
+  .work { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .project {
+    background: var(--plum); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+    display: grid; min-width: 0; transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .project:hover { transform: translateY(-4px); border-color: rgba(94,231,255,0.45); }
+  .shot {
+    position: relative; aspect-ratio: 16 / 10; overflow: hidden; display: grid; place-items: center;
+    background: var(--tile, linear-gradient(135deg, #2a1c4a, #0d0817));
+  }
+  .shot::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 15%, rgba(255,255,255,0.18), transparent 40%);
+  }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; z-index: 1; }
+  .shot .mono { position: relative; z-index: 0; font-family: var(--serif); font-size: 6rem; font-weight: 700; color: rgba(255,255,255,0.9); }
+  .cover { position: relative; z-index: 2; display: grid; gap: 8px; justify-items: center; text-align: center; padding: 20px; }
+  .cover b { font-family: var(--serif); font-size: clamp(2rem, 4.6vw, 2.8rem); font-weight: 700; color: #fff; line-height: 1; text-shadow: 0 2px 18px rgba(0,0,0,0.35); }
+  .cover i { font-style: normal; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.92); border: 1px solid rgba(255,255,255,0.45); padding: 5px 12px; border-radius: 999px; }
+  .project .body { padding: 24px 24px 26px; display: grid; gap: 10px; align-content: start; }
+  .project .type { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+  .project h3 { font-size: 1.5rem; }
+  .project p { font-size: 0.95rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .tags span { font-size: 0.74rem; color: var(--ice); border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; }
+
+  /* Process */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .step { padding: 0 28px 0 0; min-width: 0; }
+  .step .track { height: 2px; background: var(--line); position: relative; margin-bottom: 26px; border-radius: 2px; }
+  .step .track::after { content: ""; position: absolute; left: 0; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--grad); }
+  .step .n { font-size: 0.78rem; letter-spacing: 0.2em; color: var(--cyan); font-weight: 700; }
+  .step h3 { margin: 10px 0 10px; }
+
+  /* About / founder */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .founder {
+    border: 1px solid var(--line); padding: 36px; display: grid; gap: 14px; border-radius: 22px;
+    background: linear-gradient(160deg, var(--plum-2), var(--plum));
+  }
+  .founder .name { font-family: var(--serif); font-size: 2.1rem; }
+  .founder .role { font-size: 0.74rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .fact { background: var(--plum); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px; display: grid; gap: 8px; }
+  .fact .v { font-family: var(--serif); font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fact .k { color: var(--mist); font-size: 0.9rem; }
+
+  /* Contact */
+  .contact-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
+  .channel { display: grid; gap: 18px; }
+  .channel .item { border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px; justify-items: start; }
+  .channel .label { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan); }
+  .channel .value { font-size: 1.15rem; color: var(--ice); font-variant-numeric: tabular-nums; word-break: break-all; }
+  .small-btn {
+    font: inherit; font-size: 0.82rem; background: none; border: 1px solid var(--line);
+    padding: 6px 14px; cursor: pointer; color: var(--ice); border-radius: 999px;
+  }
+  .small-btn:hover { border-color: var(--cyan); }
+  form.request { display: grid; gap: 16px; background: var(--plum); border: 1px solid var(--line); border-radius: 22px; padding: 34px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  label { display: grid; gap: 7px; font-size: 0.86rem; color: var(--mist); min-width: 0; }
+  input, textarea, select {
+    font: inherit; font-size: 1rem; color: var(--ice); background: var(--void);
+    border: 1px solid var(--line); padding: 12px 14px; width: 100%; min-width: 0; border-radius: 12px;
+  }
+  select option { background: var(--void); }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 0; border-color: var(--cyan); }
+  textarea { min-height: 130px; resize: vertical; }
+  .hint { font-size: 0.86rem; color: var(--mist); }
+  .note { font-size: 0.92rem; min-height: 1.5em; color: var(--champagne); }
+
+  footer { border-top: 1px solid var(--line); padding-block: 40px; font-size: 0.88rem; color: var(--mist); }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .grid, .split, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero { padding-block: 40px 72px; }
+    .stage { height: 400px; min-height: 0; order: -1; }
+    nav.links a:not(.btn) { display: none; }
+    section.block { padding-block: 76px; }
+  }
+  @media (max-width: 520px) {
+    .row2 { grid-template-columns: 1fr; }
+    form.request { padding: 24px; }
+    .facts { grid-template-columns: 1fr; }
+    .info { width: 62%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #intro, #intro .bigK, #intro .word span, #intro .motto-i { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+    .project { transition: none; }
+  }
+</style>
+</head>
+<body class="intro-on">
+
+<div id="intro" role="presentation" aria-hidden="true">
+  <div class="lockup">
+    <span class="bigK">K</span>
+    <div class="word"><span>K</span><span>O</span><span>D</span><span>E</span><span>X</span></div>
+    <div class="motto-i">Build. Innovate. Transform.</div>
+  </div>
+
+</div>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">K<b>O</b>DEX</a>
+    <nav class="links">
+      <a href="#services">Services</a>
+      <a href="#work">Work</a>
+      <a href="#process">Process</a>
+      <a href="#about">About</a>
+      <a class="btn" href="#contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap grid">
+      <div class="copy">
+        <p class="eyebrow">Software, automation and AI</p>
+        <h1>We build the systems your <span class="grad-text">business runs on.</span></h1>
+        <p class="lede">Kodex designs and ships web platforms, internal tools and intelligent automation, then hands them over with documentation your team can actually use.</p>
+        <div class="actions">
+          <a class="btn" href="#contact">Start a project</a>
+          <a class="btn ghost" href="#work">See our work</a>
+        </div>
+        <p class="motto" style="margin-top:36px"><span class="grad-text">Build. Innovate. Transform.</span></p>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="scene" aria-label="Interactive 3D map of Kodex skills. Drag to spin, tap a skill to learn more."></canvas>
+        <aside class="info" id="info" hidden>
+          <div class="tag" id="info-tag"></div>
+          <h3 id="info-title"></h3>
+          <p id="info-text"></p>
+        </aside>
+        <div class="hint-row">
+          <span>Drag to spin · Tap a skill</span>
+          <button type="button" id="reset">Reset view</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="services">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Services</p>
+        <h2>Three things we do well.</h2>
+        <p>Every engagement starts with the outcome you need, then we pick the simplest tools that deliver it.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="mark grad-text">01 — BUILD</div>
+          <h3>Websites and web apps</h3>
+          <p>Fast, accessible sites and customer portals designed around what your visitors need to do.</p>
+          <ul>
+            <li>Marketing sites and landing pages</li>
+            <li>Customer and staff portals</li>
+            <li>Maintainable code and handover notes</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="mark grad-text">02 — INNOVATE</div>
+          <h3>Automation and integrations</h3>
+          <p>We connect the tools you already use, remove repetitive manual work and set up the reporting that proves it.</p>
+          <ul>
+            <li>WhatsApp and Telegram bots</li>
+            <li>System and data integrations</li>
+            <li>Dashboards and daily summaries</li>
+          </ul>
+        </article>
+        <article class="card">
+          <div class="mark grad-text">03 — TRANSFORM</div>
+          <h3>AI assistants and 3D experiences</h3>
+          <p>Assistants built on your own content, plus interactive 3D pages and games that make your product memorable.</p>
+          <ul>
+            <li>Assistants with guardrails and handover</li>
+            <li>Voice and gesture interfaces</li>
+            <li>3D landing pages and game prototypes</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="work">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Selected work</p>
+        <h2>What we have built.</h2>
+        <p>A selection of apps, bots and client projects from the Kodex workshop.</p>
+      </div>
+      <div class="work">
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #5ee7ff 0%, #a284ff 60%, #1f1534 100%)">
+            <img src="covers/jarvis.png" alt="Jarvis, voice AI assistant">
+          </div>
+          <div class="body">
+            <div class="type">Personal AI assistant</div>
+            <h3>Jarvis</h3>
+            <p>A voice-activated assistant with a 3D animated display. It remembers what you tell it and runs its AI locally on Ollama.</p>
+            <div class="tags"><span>Voice</span><span>3D</span><span>Ollama</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #ecd29a 0%, #a284ff 70%, #0d0817 100%)">
+            <img src="covers/patchpulse.png" alt="PatchPulse, security scanner">
+          </div>
+          <div class="body">
+            <div class="type">Security web app</div>
+            <h3>PatchPulse</h3>
+            <p>An application security scanner that finds vulnerabilities and fixes many of them with one click.</p>
+            <div class="tags"><span>AppSec</span><span>Auto-fix</span><span>Web</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #5ee7ff 0%, #2b6cff 55%, #171026 100%)">
+            <img src="covers/pulsegpa.png" alt="PulseGPA, CGPA simulator">
+          </div>
+          <div class="body">
+            <div class="type">Study app for Android</div>
+            <h3>PulseGPA</h3>
+            <p>An offline study tracker and CGPA simulator. It works without internet and runs on a phone.</p>
+            <div class="tags"><span>Offline</span><span>Android</span><span>Tracker</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #25d366 0%, #0f6b4a 60%, #0d0817 100%)">
+            <img src="covers/earnings.png" alt="Earnings Notifier, WhatsApp automation">
+          </div>
+          <div class="body">
+            <div class="type">WhatsApp automation</div>
+            <h3>Earnings Notifier</h3>
+            <p>Tracks earnings from several platforms, applies tax, and sends a daily summary over WhatsApp Business.</p>
+            <div class="tags"><span>WhatsApp API</span><span>Reporting</span><span>Python</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #3fb6ff 0%, #5a3bd6 60%, #171026 100%)">
+            <span class="cover"><b>Telegram AI</b><i>Gemini chatbot</i></span>
+          </div>
+          <div class="body">
+            <div class="type">Chatbot</div>
+            <h3>Telegram AI Bot</h3>
+            <p>A Telegram chatbot that answers with Gemini 2.5 Flash, built in Python with python-telegram-bot.</p>
+            <div class="tags"><span>Telegram</span><span>Gemini</span><span>Python</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #ff8ad8 0%, #a284ff 55%, #0d0817 100%)">
+            <span class="cover"><b>Gesture</b><i>Hand control</i></span>
+          </div>
+          <div class="body">
+            <div class="type">Computer vision</div>
+            <h3>Hand Gesture Control</h3>
+            <p>Uses the camera to track hand movements and control the screen without touching it.</p>
+            <div class="tags"><span>Computer vision</span><span>Camera</span><span>Interface</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #ff7a59 0%, #a284ff 60%, #171026 100%)">
+            <span class="cover"><b>3D Fighter</b><i>Action game</i></span>
+          </div>
+          <div class="body">
+            <div class="type">Game development</div>
+            <h3>3D Fighter</h3>
+            <p>A 3D action fighting game, built from a greybox prototype through combat, AI opponents and polish.</p>
+            <div class="tags"><span>3D</span><span>Game dev</span><span>AI</span></div>
+          </div>
+        </article>
+
+        <article class="project">
+          <div class="shot" style="--tile: linear-gradient(135deg, #ecd29a 0%, #7d5cff 70%, #0d0817 100%)">
+            <span class="cover"><b>Fashion Guide</b><i>E-book site</i></span>
+          </div>
+          <div class="body">
+            <div class="type">Client project</div>
+            <h3>Fashion Guide E-book Site</h3>
+            <p>A 3D animated landing page for a client's career and lifestyle guide, with a glass-style design that leads readers to purchase.</p>
+            <div class="tags"><span>3D</span><span>Landing page</span><span>Client work</span></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="process">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">How we work</p>
+        <h2>From first call to launch, in four steps.</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="track"></div>
+          <div class="n">STEP 01</div>
+          <h3>Discover</h3>
+          <p>A focused conversation about the problem, the people it affects and what success looks like.</p>
+        </div>
+        <div class="step">
+          <div class="track"></div>
+          <div class="n">STEP 02</div>
+          <h3>Plan</h3>
+          <p>A written scope, a fixed price for the first phase and a timeline you can hold us to.</p>
+        </div>
+        <div class="step">
+          <div class="track"></div>
+          <div class="n">STEP 03</div>
+          <h3>Build</h3>
+          <p>Short cycles, with a working preview at the end of each one so you see progress early.</p>
+        </div>
+        <div class="step">
+          <div class="track"></div>
+          <div class="n">STEP 04</div>
+          <h3>Launch and support</h3>
+          <p>Deployment, handover, documentation and a support window after go-live.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="about">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow">About Kodex</p>
+        <h2>Small team, careful work.</h2>
+        <p style="margin-top:22px">Kodex is a software studio that works directly with the people who will use what we build. We keep the team small, so the person you speak to first is the person writing the code.</p>
+        <p class="motto" style="margin-top:28px"><span class="grad-text">Build. Innovate. Transform.</span></p>
+        <div class="facts">
+          <div class="fact"><div class="v grad-text">4</div><div class="k">Stages in every project, each with a written sign-off</div></div>
+          <div class="fact"><div class="v grad-text">100%</div><div class="k">Source code and documentation handed to you</div></div>
+          <div class="fact"><div class="v grad-text">2 wks</div><div class="k">Support window included after launch</div></div>
+          <div class="fact"><div class="v grad-text">1:1</div><div class="k">Direct line to the person building your product</div></div>
+        </div>
+      </div>
+      <aside class="founder">
+        <div class="role">Founder and owner</div>
+        <div class="name">Victor Sunday Umoh</div>
+        <p>Victor is the programmer behind Kodex and the creator of Jarvis, the voice assistant showcased above. He leads every project from the first call to launch.</p>
+        <p>Kodex was founded in <strong class="grad-text">ADD-YEAR</strong>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="contact">
+    <div class="wrap contact-grid">
+      <div class="channel">
+        <p class="eyebrow">Contact</p>
+        <h2>Tell us what you are trying to build.</h2>
+        <p>Send your request below. It opens a WhatsApp chat with us, with your details already written in, so you can keep talking there.</p>
+        <div class="item">
+          <div class="label">WhatsApp</div>
+          <div class="value">+234 812 175 4471</div>
+          <a class="btn wa" href="https://wa.me/2348121754471" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        </div>
+        <div class="item">
+          <div class="label">Email</div>
+          <div class="value" id="email">umohvictor799@gmail.com</div>
+          <button class="small-btn" type="button" id="copy">Copy email</button>
+        </div>
+      </div>
+
+      <form class="request" id="form" novalidate>
+        <div class="row2">
+          <label>Your name<input name="name" autocomplete="name" required></label>
+          <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        </div>
+        <label>Company (optional)<input name="company" autocomplete="organization"></label>
+        <label>What do you need?
+          <select name="need">
+            <option>A website or web app</option>
+            <option>Automation or integrations</option>
+            <option>An AI assistant</option>
+            <option>A 3D experience or game</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label>Details<textarea name="details" required placeholder="What should it do, who will use it, and when do you need it?"></textarea></label>
+        <div><button class="btn wa" type="submit">Send on WhatsApp</button></div>
+        <p class="hint">Nothing is sent to a server. Your message opens in WhatsApp so you can review it and press send there.</p>
+        <p class="note" id="note" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="year"></span> Kodex, founded by Victor Sunday Umoh.</span>
+    <span class="motto"><span class="grad-text">Build. Innovate. Transform.</span></span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  (function () {
+    const WA_NUMBER = "2348121754471";
+    const EMAIL = "umohvictor799@gmail.com";
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Intro: click or tap to skip
+    const intro = document.getElementById('intro');
+    function endIntro() { intro.style.display = 'none'; document.body.classList.remove('intro-on'); }
+    setTimeout(endIntro, 4200);
+
+    // Copy email
+    document.getElementById('copy').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(EMAIL); e.target.textContent = 'Copied'; }
+      catch (_) { e.target.textContent = 'Select to copy'; }
+      setTimeout(() => e.target.textContent = 'Copy email', 1800);
+    });
+
+    // Contact form: builds a WhatsApp message and opens the chat
+    document.getElementById('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const f = e.target;
+      const note = document.getElementById('note');
+      if (!f.name.value.trim() || !f.email.value.trim() || !f.details.value.trim()) {
+        note.textContent = 'Please add your name, email and a short description.';
+        return;
+      }
+      const lines = [
+        "Hello Kodex, I'd like to start a request.",
+        "",
+        "Name: " + f.name.value.trim(),
+        "Email: " + f.email.value.trim(),
+        f.company.value.trim() ? "Company: " + f.company.value.trim() : null,
+        "Need: " + f.need.value,
+        "",
+        "Details:",
+        f.details.value.trim()
+      ].filter(Boolean);
+      const url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+      const win = window.open(url, "_blank", "noopener");
+      note.textContent = win
+        ? "WhatsApp is opening with your request ready to send."
+        : "Your pop-up was blocked. Use the Chat on WhatsApp button instead.";
+    });
+
+    // ---------- 3D skills sphere ----------
+    const canvas = document.getElementById('scene');
+    const stage = document.getElementById('stage');
+    const infoBox = document.getElementById('info');
+    const infoTag = document.getElementById('info-tag');
+    const infoTitle = document.getElementById('info-title');
+    const infoText = document.getElementById('info-text');
+    if (!window.THREE) { canvas.style.display = 'none'; return; }
+
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+    catch (_) { canvas.style.display = 'none'; return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    camera.position.z = 8;
+
+    const C = { cyan: 0x5ee7ff, violet: 0xa284ff, champagne: 0xecd29a, core: 0x2a1c4a };
+    const world = new THREE.Group();          // everything that spins
+    scene.add(world);
+
+    // Core: glowing violet sphere inside a cyan wire shell
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(0.72, 40, 30),
+      new THREE.MeshStandardMaterial({ color: C.violet, emissive: 0x3b2a8a, metalness: 0.4, roughness: 0.2 })
+    );
+    const shell = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.5, 2),
+      new THREE.MeshBasicMaterial({ color: C.cyan, wireframe: true, transparent: true, opacity: 0.22 })
+    );
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.45, 0.012, 8, 160),
+      new THREE.MeshBasicMaterial({ color: C.champagne, transparent: true, opacity: 0.5 })
+    );
+    ring.rotation.x = Math.PI / 2.8;
+    world.add(core, shell, ring);
+
+    // Skills with short notes for the info card
+    const skills = [
+      { n: "JavaScript", c: "Web", d: "The language behind our sites, web apps and interactive 3D pages." },
+      { n: "Python", c: "Backend", d: "Bots, automation, data work and the logic behind several of our apps." },
+      { n: "Three.js", c: "3D", d: "Real-time 3D for landing pages and game prototypes, like the scene you are spinning now." },
+      { n: "AI & LLMs", c: "AI", d: "Assistants and features built on large language models, with guardrails and logging." },
+      { n: "Gemini", c: "AI", d: "Used in our Telegram AI bot for fast, conversational replies." },
+      { n: "Ollama", c: "AI", d: "Runs AI models locally, as in the Jarvis assistant, so data can stay on the device." },
+      { n: "WhatsApp API", c: "Messaging", d: "Business messaging, daily summaries and notifications sent to your customers." },
+      { n: "Telegram Bots", c: "Messaging", d: "Chatbots that answer, track and notify inside Telegram." },
+      { n: "Computer Vision", c: "Vision", d: "Camera-based hand tracking that turns gestures into screen control." },
+      { n: "Game Dev", c: "Games", d: "Prototype to polish: greybox levels, combat, AI opponents and feel." },
+      { n: "Android", c: "Mobile", d: "Offline-first apps for phones, such as the PulseGPA study tracker." },
+      { n: "AppSec", c: "Security", d: "Scanning apps for weaknesses and fixing many of them automatically." },
+      { n: "Automation", c: "Workflow", d: "Removing repetitive manual work with reliable, monitored processes." },
+      { n: "Web Apps", c: "Web", d: "Customer portals and internal tools built to be maintained by your team." },
+      { n: "Voice AI", c: "AI", d: "Speak to your software and hear it answer, as with Jarvis." },
+      { n: "3D Design", c: "3D", d: "Visual identities and animated experiences that make a product memorable." },
+      { n: "Data & Dashboards", c: "Data", d: "Clear summaries and charts, from earnings reports to business metrics." },
+      { n: "Integrations", c: "Systems", d: "Connecting the tools you already use so information flows without copying." }
+    ];
+
+    function labelTexture(text, hot) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 512, 0);
+      grad.addColorStop(0, hot ? 'rgba(94,231,255,0.95)' : 'rgba(31,21,52,0.92)');
+      grad.addColorStop(1, hot ? 'rgba(162,132,255,0.95)' : 'rgba(23,16,38,0.92)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.moveTo(64, 6); g.lineTo(448, 6); g.quadraticCurveTo(506, 6, 506, 64);
+      g.quadraticCurveTo(506, 122, 448, 122); g.lineTo(64, 122);
+      g.quadraticCurveTo(6, 122, 6, 64); g.quadraticCurveTo(6, 6, 64, 6);
+      g.closePath(); g.fill();
+      g.strokeStyle = hot ? 'rgba(236,210,154,1)' : 'rgba(94,231,255,0.7)';
+      g.lineWidth = 3; g.stroke();
+      g.fillStyle = hot ? '#0d0817' : '#f3f0ff';
+      g.font = '700 46px Inter, Arial, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, 256, 66);
+      const tex = new THREE.CanvasTexture(c);
+      return tex;
+    }
+
+    const R = 3.6;
+    const nodes = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const n = skills.length;
+    skills.forEach((s, i) => {
+      const y = 1 - (i / (n - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = golden * i;
+      const pos = new THREE.Vector3(Math.cos(theta) * r * R, y * R, Math.sin(theta) * r * R);
+
+      const dotMat = new THREE.MeshBasicMaterial({ color: C.champagne });
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 12), dotMat);
+      dot.position.copy(pos);
+
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(s.n, false), transparent: true, depthWrite: false }));
+      sp.scale.set(2.4, 0.6, 1);
+      sp.position.copy(pos).multiplyScalar(1.13);
+      sp.userData = { index: i };
+
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), pos]);
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: C.cyan, transparent: true, opacity: 0.18 }));
+
+      world.add(dot, sp, line);
+      nodes.push({ sp, dot, dotMat, pos, data: s, index: i, hot: false });
+    });
+
+    // Star field
+    const count = 500, dustPos = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 6 + Math.random() * 4, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+      dustPos[i * 3] = r * Math.sin(p) * Math.cos(t);
+      dustPos[i * 3 + 1] = r * Math.sin(p) * Math.sin(t);
+      dustPos[i * 3 + 2] = r * Math.cos(p);
+    }
+    const dg = new THREE.BufferGeometry();
+    dg.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    scene.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: C.cyan, size: 0.03, transparent: true, opacity: 0.5 })));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const key = new THREE.PointLight(C.cyan, 1.4, 30);
+    key.position.set(4, 4, 6);
+    scene.add(key);
+    const warm = new THREE.PointLight(C.violet, 1.2, 30);
+    warm.position.set(-5, -3, 4);
+    scene.add(warm);
+
+    // ---------- sizing ----------
+    function resize() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      world.scale.setScalar(w < 600 ? 0.7 : 1);
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // ---------- interaction: drag to spin with inertia, tap to select ----------
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rotX = 0.25, rotY = 0;             // current rotation (radians)
+    let velX = 0, velY = 0;                // angular velocity
+    const idle = reduce ? 0 : 0.12;        // slow idle spin when not touched
+    let dragging = false, moved = 0, lastX = 0, lastY = 0, lastT = 0;
+    let activeIndex = -1;
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    function pick(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(nodes.map(nd => nd.sp), false);
+      return hits.length ? hits[0].object.userData.index : -1;
+    }
+
+    function setActive(i) {
+      activeIndex = i;
+      nodes.forEach((nd, k) => {
+        const on = k === i;
+        nd.hot = on;
+        nd.sp.material.map = labelTexture(nd.data.n, on);
+        nd.sp.material.map.needsUpdate = true;
+        nd.sp.scale.set(on ? 2.8 : 2.4, on ? 0.7 : 0.6, 1);
+        nd.dotMat.color.setHex(on ? C.cyan : C.champagne);
+      });
+      if (i < 0) { infoBox.hidden = true; return; }
+      const d = nodes[i].data;
+      infoTag.textContent = d.c;
+      infoTitle.textContent = d.n;
+      infoText.textContent = d.d;
+      infoBox.hidden = false;
+    }
+
+    stage.addEventListener('pointerdown', (e) => {
+      dragging = true; moved = 0;
+      lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+      velX = velY = 0;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      const now = performance.now(), dt = Math.max(now - lastT, 1) / 1000;
+      moved += Math.abs(dx) + Math.abs(dy);
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.2, Math.min(1.2, rotX));
+      velY = (dx * 0.008) / dt;
+      velX = (dy * 0.008) / dt;
+      lastX = e.clientX; lastY = e.clientY; lastT = now;
+    });
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (moved < 8) {                     // a tap, not a drag
+        const i = pick(e.clientX, e.clientY);
+        setActive(i);
+      }
+      // clamp inertia so a fast flick settles softly
+      velX = Math.max(-2, Math.min(2, velX * 0.15));
+      velY = Math.max(-2, Math.min(2, velY * 0.15));
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', () => { dragging = false; });
+
+    document.getElementById('reset').addEventListener('click', () => {
+      setActive(-1);
+      velX = velY = 0;
+      targetReset = true;
+    });
+    let targetReset = false;
+
+    // ---------- animation loop ----------
+    const clock = new THREE.Clock();
+    let last = 0;
+    function frame() {
+      const t = clock.getElapsedTime();
+      const dt = Math.min(t - last, 0.05); last = t;
+
+      if (!dragging) {
+        rotY += velY * dt + (activeIndex < 0 ? idle * dt : 0);
+        rotX += velX * dt;
+        velX *= Math.pow(0.9, dt * 60);
+        velY *= Math.pow(0.9, dt * 60);
+        rotX *= 0.995;
+        if (targetReset) {
+          rotX += (0.25 - rotX) * 0.08;
+          rotY += (((rotY % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - rotY) * 0.0;
+          if (Math.abs(0.25 - rotX) < 0.001) targetReset = false;
+        }
+      }
+      rotX = Math.max(-1.2, Math.min(1.2, rotX));
+
+      world.rotation.x = rotX;
+      world.rotation.y = rotY;
+      shell.rotation.y = -t * 0.25;
+      ring.rotation.z = t * 0.2;
+      core.scale.setScalar(1 + Math.sin(t * 1.6) * 0.035);
+
+      // Selected node pulses
+      nodes.forEach(nd => {
+        const k = nd.hot ? 1 + Math.sin(t * 5) * 0.25 : 1;
+        nd.dot.scale.setScalar(k);
+      });
+
+      renderer.render(scene, camera);
+      if (!reduce || dragging || Math.abs(velX) + Math.abs(velY) > 0.001) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>
